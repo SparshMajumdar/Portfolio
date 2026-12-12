@@ -335,7 +335,7 @@ export function createBackCoverTexture(): THREE.CanvasTexture | null {
   ctx.font = "600 28px 'Inter', sans-serif";
   ctx.letterSpacing = "6px";
   ctx.fillStyle = "rgba(22, 22, 22, 0.75)";
-  ctx.fillText("AZURE & AWS  •  DOCKER & CI/CD  •  IOT TELEMETRY", cx, 2140);
+  ctx.fillText("AWS & AZURE  •  DOCKER & TERRAFORM  •  AGENTIC AI", cx, 2140);
 
   // Realistic Barcode Block (Bottom Right)
   const barcodeX = LOGICAL_W - 680;

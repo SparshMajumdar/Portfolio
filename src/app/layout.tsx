@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Sparsh Majumdar — Interactive Hardcover Resume",
   description:
-    "Interactive 3D hardcover resume of Sparsh Majumdar, DevOps & Cloud Engineer. Featuring cloud architecture, Azure security, Docker, and IoT telemetry pipelines.",
+    "Interactive 3D hardcover resume of Sparsh Majumdar, Cloud & DevOps Engineer. Featuring AWS, Azure, Terraform, Docker, Jenkins, and Agentic AI CI/CD automation.",
 };
 
 export const viewport: Viewport = {

@@ -1,28 +1,33 @@
 export interface ChapterConfig {
   id: string;
-  chapterNumber: string; // e.g. "CHAPTER 01"
-  title: string;         // e.g. "INTRODUCTION"
-  subtitle: string;      // e.g. "Where curiosity meets technology."
-  spreadIndex: number;   // Spread index in 3D book (0-7)
-  pageNumberLeft: number;  // e.g. 4
-  pageNumberRight: number; // e.g. 5
+  chapterNumber: string;
+  title: string;
+  subtitle: string;
+  spreadIndex: number;
+  pageNumberLeft: number;
+  pageNumberRight: number;
 }
 
 export interface ProjectEntry {
   title: string;
   subtitle: string;
-  overview: string;
-  problemStatement?: string;
+  year: string;
+  stackSummary: string;
   technologies: string[];
-  keyFeatures: string[];
-  implementationDetails?: string;
-  githubUrl: string;
-  demoUrl?: string | null;
+  highlights: string[];
+  stackNote?: string;
+  githubUrl?: string;
 }
 
 export interface SkillGroup {
   groupName: string;
   skills: string[];
+}
+
+export interface SchoolEntry {
+  institution: string;
+  credential: string;
+  period: string;
 }
 
 export interface ResumeData {
@@ -55,9 +60,8 @@ export interface ResumeData {
       right: {
         pageNumber: number;
         professionalSummary: string;
-        careerInterests: string[];
-        technicalInterests: string[];
-        professionalGoals: string[];
+        coreFocus: string[];
+        engineeringFoundation: string[];
       };
     };
     education: {
@@ -72,10 +76,9 @@ export interface ResumeData {
         degree: string;
         institution: string;
         period: string;
-        graduationYear: string;
         location: string;
-        focusAreas: string[];
-        academicHighlights: string[];
+        schooling: SchoolEntry[];
+        certifications: string[];
       };
     };
     projects: {
@@ -85,10 +88,12 @@ export interface ResumeData {
         subtitle: string;
         pageNumber: number;
       };
-      right: {
-        pageNumber: number;
-        items: ProjectEntry[];
+      pageNumbers: {
+        first: number;
+        second: number;
+        third: number;
       };
+      items: ProjectEntry[];
     };
     skills: {
       left: {
@@ -111,6 +116,7 @@ export interface ResumeData {
       };
       right: {
         pageNumber: number;
+        phone: string;
         email: string;
         linkedin: string;
         linkedinUrl: string;
@@ -146,7 +152,7 @@ export const resumeData: ResumeData = {
   author: {
     label: "AUTHOR",
     name: "SPARSH MAJUMDAR",
-    tagline: "Interactive Resume & Portfolio",
+    tagline: "Cloud, DevOps & Agentic AI Engineer",
     quote: "“Every experience tells a story. This is mine.”",
     pageNumber: 1,
   },
@@ -154,14 +160,14 @@ export const resumeData: ResumeData = {
     title: "CONTENTS",
     subtitle: "A GUIDE TO MY STORY",
     description:
-      "A collection of my education, technical skills, projects, and professional journey.",
+      "A collection of my education, technical skills, cloud & DevOps projects, and engineering journey.",
     entries: [
       { chapterNum: "01", title: "Introduction", pageNumber: 4, spreadIndex: 2 },
       { chapterNum: "02", title: "Education", pageNumber: 6, spreadIndex: 3 },
       { chapterNum: "03", title: "Projects", pageNumber: 8, spreadIndex: 4 },
-      { chapterNum: "04", title: "Skills", pageNumber: 10, spreadIndex: 5 },
-      { chapterNum: "05", title: "Contact", pageNumber: 12, spreadIndex: 6 },
-      { chapterNum: "06", title: "Be a Co-Author", pageNumber: 14, spreadIndex: 7 },
+      { chapterNum: "04", title: "Skills", pageNumber: 12, spreadIndex: 6 },
+      { chapterNum: "05", title: "Contact", pageNumber: 14, spreadIndex: 7 },
+      { chapterNum: "06", title: "Be a Co-Author", pageNumber: 16, spreadIndex: 8 },
     ],
   },
   chapters: {
@@ -175,21 +181,16 @@ export const resumeData: ResumeData = {
       right: {
         pageNumber: 5,
         professionalSummary:
-          "I am a Computer Science and Business Systems graduate interested in cloud computing, DevOps, cybersecurity, and building practical technology solutions.",
-        careerInterests: [
-          "Cloud Infrastructure Architecture & Reliability",
-          "Automated CI/CD Pipelines & Container Orchestration",
-          "Observability, Real-Time Telemetry & Systems Monitoring",
+          "Cloud and DevOps-focused engineer with hands-on experience in AWS and Azure, CI/CD pipelines, containerization, Infrastructure as Code and monitoring. Strong foundation in Linux, operating systems and computer networks, with C/C++ and Python for automation and backend development. Experienced in building secure, event-driven and serverless cloud systems and in implementing the end-to-end DevOps lifecycle from commit to deployment and observability.",
+        coreFocus: [
+          "End-to-end DevOps lifecycle from commit and CI/CD to IaC, deployment & observability",
+          "Containerization, security scanning (Trivy), and real-time Prometheus/Grafana telemetry",
+          "Agentic AI automation for intelligent CI/CD failure investigation and remediation",
         ],
-        technicalInterests: [
-          "Distributed Systems & Cloud Security Posture",
-          "Low-level systems programming (C/C++) & OS primitives",
-          "Event-driven cloud services across Microsoft Azure & AWS",
-        ],
-        professionalGoals: [
-          "Engineer highly resilient, automated cloud infrastructure with zero downtime",
-          "Develop open-source cloud security compliance & automated audit systems",
-          "Contribute to distributed backend systems powering modern software platforms",
+        engineeringFoundation: [
+          "AWS & Azure event-driven, serverless, and cloud security architectures",
+          "Linux (Ubuntu, Oracle Linux), OS primitives, Nginx & TCP/IP computer networks",
+          "Backend & automation engineering with Python, C/C++, TypeScript, Flask & FastAPI",
         ],
       },
     },
@@ -202,21 +203,25 @@ export const resumeData: ResumeData = {
       },
       right: {
         pageNumber: 7,
-        degree: "B.Tech in Computer Science and Business Systems",
+        degree: "B.Tech. in Computer Science with Business Systems",
         institution: "VIT-AP University",
         period: "2022 – 2026",
-        graduationYear: "Graduation: 2026",
         location: "Amravati, Andhra Pradesh",
-        focusAreas: [
-          "Operating Systems, Kernel Primitives & Memory Management",
-          "Computer Networks, TCP/IP, OSI Layers & Cloud Subnets",
-          "Data Structures, Algorithm Analysis & Software Architecture",
-          "Enterprise Information Systems & Business System Dynamics",
+        schooling: [
+          {
+            institution: "Global Public School, Kota, Rajasthan",
+            credential: "12th Grade (86%)",
+            period: "2022",
+          },
+          {
+            institution: "Global Public School, Kota, Rajasthan",
+            credential: "10th Grade (84%)",
+            period: "2020",
+          },
         ],
-        academicHighlights: [
-          "Smart India Hackathon Finalist — Directed cross-functional IoT engineering team",
-          "Technical Member at Be a Nerd Club — Automated workflow verification tools",
-          "Certified in Cisco Networking Essentials & Oracle Professional Networking",
+        certifications: [
+          "Cisco Networking Essentials",
+          "Oracle Professional Networking",
         ],
       },
     },
@@ -227,77 +232,101 @@ export const resumeData: ResumeData = {
         subtitle: "“Turning ideas into working systems.”",
         pageNumber: 8,
       },
-      right: {
-        pageNumber: 9,
-        items: [
-          {
-            title: "A. Cloud Misconfiguration Risk Analyzer",
-            subtitle: "Cloud Security & Automated Risk Analytics",
-            overview:
-              "Automated security auditing engine to evaluate cloud infrastructure against best-practice configurations and detect compliance drift in real time.",
-            problemStatement:
-              "Manual cloud audits fail to scale across multi-service deployments, leaving exposed storage buckets, permissive IAM roles, and unmonitored endpoints.",
-            technologies: ["AWS (IAM, S3, CloudTrail, Config)", "Python", "Boto3", "Security Analytics"],
-            keyFeatures: [
-              "Automated policy evaluation for exposed storage and IAM over-privileging",
-              "Event-driven drift alerts via CloudTrail activity telemetry",
-              "Structured audit reporting with severity categorization",
-            ],
-            implementationDetails:
-              "Built serverless event handlers ingesting resource configurations and applying compliance rule engines to score risk levels.",
-            githubUrl: "https://github.com/SparshMajumdar/Cloudmisconfiguration",
-            demoUrl: null,
-          },
-          {
-            title: "B. SecureReceipt",
-            subtitle: "Cryptographic Receipt Verification System",
-            overview:
-              "A digital receipt issuance and verification system engineered to guarantee transaction integrity and tamper resistance.",
-            technologies: ["TypeScript", "Node.js", "SHA-256 Hashing", "Cloud Storage"],
-            keyFeatures: [
-              "Cryptographic hash chaining to verify receipt authenticity",
-              "Tamper-evident audit trail for digital transactions",
-              "Lightweight verification API for instant receipt validation",
-            ],
-            githubUrl: "https://github.com/SparshMajumdar",
-            demoUrl: null,
-          },
-        ],
+      pageNumbers: {
+        first: 9,
+        second: 10,
+        third: 11,
       },
+      items: [
+        {
+          title: "TicketFlow – Ticket Escalation Software",
+          subtitle: "End-to-End DevOps Implementation",
+          year: "2026",
+          stackSummary: "AWS, Jenkins, Docker, Terraform",
+          technologies: ["Flask", "PostgreSQL", "GitHub Actions", "Jenkins", "Docker", "Nginx", "Trivy", "Terraform", "Prometheus", "Grafana"],
+          highlights: [
+            "Built a customer support ticket management system (Flask, PostgreSQL) with registration/login, ticket tracking, assignment, status management, admin/staff dashboard, notifications and ticket escalation.",
+            "Implemented the full DevOps lifecycle: Git feature-branch and pull-request workflow, GitHub Actions for CI, and Jenkins for CD on merge to main.",
+            "Containerized the application with Docker and Docker Compose behind an Nginx web server; published images to Docker Hub/GHCR.",
+            "Integrated Trivy image scanning into the pipeline to catch vulnerabilities before deployment.",
+            "Provisioned AWS infrastructure with Terraform and deployed to Linux (Ubuntu/Oracle Linux) hosts.",
+            "Set up Prometheus and Grafana dashboards for real-time monitoring of application and infrastructure metrics.",
+          ],
+          githubUrl: "https://github.com/SparshMajumdar/Ticket_Flow_Software",
+        },
+        {
+          title: "PipelinePilot AI",
+          subtitle: "Agentic AI-Powered CI/CD Automation",
+          year: "2026",
+          stackSummary: "LangGraph, FastAPI, GitHub Actions, Grafana Loki",
+          technologies: ["LangGraph", "FastAPI", "Python", "GitHub Actions", "Grafana Loki", "Next.js", "TypeScript", "Docker", "PostgreSQL"],
+          highlights: [
+            "Built an intelligent CI/CD system that uses Agentic AI to automatically detect, classify, investigate and troubleshoot pipeline failures in the Escalation Desk ticket management application.",
+            "Automated GitHub Actions pipelines (linting, testing, building, security scans) triggered from feature-branch pushes, with pipeline logs collected and stored in Grafana Loki.",
+            "Extracted and classified error events using JEV, and built a routing engine to select the right diagnostic workflow for each failure type.",
+            "Developed LangGraph-powered AI agents (Python, FastAPI) that investigate errors, analyze code and identify root causes.",
+            "Generated proposed code fixes in isolated branches and validated them with automated tests before opening draft pull requests.",
+            "Kept a human in the loop: developers review draft PRs, approve changes and authorize deployment, reducing manual CI/CD troubleshooting while retaining control of merges.",
+          ],
+          stackNote: "Stack: Next.js, TypeScript, Docker, PostgreSQL, Git, GitHub.",
+          githubUrl: "https://github.com/SparshMajumdar",
+        },
+        {
+          title: "Automated Cloud Misconfiguration Scanner",
+          subtitle: "Event-Driven Azure Security & Auto-Mitigation",
+          year: "2026",
+          stackSummary: "Azure, Python",
+          technologies: ["Azure Activity Logs", "Log Analytics", "Azure Functions", "Python", "Serverless Security"],
+          highlights: [
+            "Designed an event-driven cloud security system to detect misconfigurations using Azure Activity Logs and Log Analytics.",
+            "Built a real-time log processing pipeline to filter and analyze cloud activity data for security issues.",
+            "Implemented serverless auto-mitigation using Azure Functions to automatically enforce security policies.",
+          ],
+          githubUrl: "https://github.com/SparshMajumdar/Cloudmisconfiguration",
+        },
+      ],
     },
     skills: {
       left: {
         number: "CHAPTER 04",
         title: "SKILLS",
         subtitle: "“Tools are only as powerful as the ideas behind them.”",
-        pageNumber: 10,
+        pageNumber: 12,
       },
       right: {
-        pageNumber: 11,
+        pageNumber: 13,
         groups: [
           {
-            groupName: "Programming Languages",
-            skills: ["Python", "C", "C++", "TypeScript", "JavaScript", "SQL", "Bash"],
+            groupName: "Cloud",
+            skills: ["AWS", "Azure (Activity Logs, Log Analytics, Azure Functions)", "MongoDB Atlas", "Firebase"],
           },
           {
-            groupName: "Cloud Computing",
-            skills: ["AWS (EC2, S3, IAM, CloudTrail)", "Microsoft Azure", "Cloud Architecture"],
+            groupName: "DevOps & CI/CD",
+            skills: ["Jenkins", "GitHub Actions", "Git", "GitHub", "Docker", "Docker Compose", "Terraform (IaC)"],
           },
           {
-            groupName: "DevOps & Infrastructure",
-            skills: ["Docker", "Linux Containers", "CI/CD Pipelines", "Git & GitHub Actions"],
+            groupName: "AI & Automation",
+            skills: ["Agentic AI", "LangGraph", "FastAPI", "Grafana Loki", "AI-assisted pipeline troubleshooting"],
           },
           {
-            groupName: "Cybersecurity",
-            skills: ["Cloud Security Auditing", "IAM Policy Hardening", "Vulnerability Scanning"],
+            groupName: "Security & Monitoring",
+            skills: ["Trivy", "Prometheus", "Grafana", "Loki", "RBAC", "Cloud Misconfiguration Detection"],
           },
           {
-            groupName: "Databases & Backend Development",
-            skills: ["PostgreSQL", "MongoDB Atlas", "Node.js", "RESTful API Design"],
+            groupName: "OS & Networking",
+            skills: ["Linux (Ubuntu, Oracle Linux)", "Nginx", "TCP/IP", "Computer Networks"],
           },
           {
-            groupName: "Tools & Platforms",
-            skills: ["Linux CLI", "VS Code", "Postman", "Terminal Environments", "Vercel"],
+            groupName: "Programming",
+            skills: ["Python", "C/C++", "JavaScript", "TypeScript", "SQL", "HTML/CSS"],
+          },
+          {
+            groupName: "Frameworks & Libraries",
+            skills: ["Flask", "FastAPI", "Node.js", "Next.js", "React", "Pandas", "NumPy", "Matplotlib"],
+          },
+          {
+            groupName: "Databases & Tools",
+            skills: ["PostgreSQL", "MongoDB", "Firebase", "VS Code", "Power BI"],
           },
         ],
       },
@@ -307,18 +336,19 @@ export const resumeData: ResumeData = {
         number: "CHAPTER 05",
         title: "CONTACT",
         subtitle: "“Every good story leaves room for a new connection.”",
-        pageNumber: 12,
+        pageNumber: 14,
       },
       right: {
-        pageNumber: 13,
+        pageNumber: 15,
+        phone: "+91-8302040131",
         email: "sparshmajumdar04@gmail.com",
-        linkedin: "linkedin.com/in/sparsh-majumdar-03820b288",
-        linkedinUrl: "https://www.linkedin.com/in/sparsh-majumdar-03820b288/",
+        linkedin: "linkedin.com/in/sparsh-majumdar",
+        linkedinUrl: "https://www.linkedin.com/in/sparsh-majumdar/",
         github: "github.com/SparshMajumdar",
         githubUrl: "https://github.com/SparshMajumdar",
         location: "India (IST / UTC+5:30)",
         invitation:
-          "Whether you would like to discuss cloud infrastructure, share an engineering opportunity, or collaborate on open-source systems, feel free to reach out directly through any of the channels below.",
+          "Whether you would like to discuss cloud infrastructure, DevOps automation, Agentic AI workflows, or engineering opportunities, feel free to reach out directly.",
       },
     },
     coAuthor: {
@@ -326,28 +356,28 @@ export const resumeData: ResumeData = {
         number: "CHAPTER 06",
         title: "BE A CO-AUTHOR",
         subtitle: "“Some of the best stories are written together.”",
-        pageNumber: 14,
+        pageNumber: 16,
       },
       right: {
-        pageNumber: 15,
+        pageNumber: 17,
         heading: "Write the Next Chapter With Me",
         invitation:
-          "The next chapter of my professional journey is being written right now. I am always open to collaborating with fellow engineers, builders, and mentors to build impactful technology.",
+          "The next chapter of my engineering journey is being written right now. I am always excited to collaborate with builders, teams, and mentors on resilient technology.",
         opportunities: [
           {
-            title: "Technical Collaboration",
-            description: "Building open-source cloud tooling, systems automation, or security audit pipelines.",
+            title: "DevOps & Cloud Engineering",
+            description: "Designing Terraform-provisioned AWS/Azure infrastructure, CI/CD pipelines, and observability stacks.",
           },
           {
-            title: "Project Discussions",
-            description: "Brainstorming distributed architectures, low-latency telemetry, or cloud-native infrastructure.",
+            title: "Agentic AI & Automation",
+            description: "Building LangGraph and FastAPI workflows that automate diagnostics, remediation, and developer velocity.",
           },
           {
-            title: "Professional Opportunities",
-            description: "Full-time roles, engineering internships, and specialized DevOps/Cloud engineering positions.",
+            title: "Full-Time & Internship Roles",
+            description: "Cloud, DevOps, Platform Engineering, and Backend Software Engineering opportunities.",
           },
         ],
-        linkedinUrl: "https://www.linkedin.com/in/sparsh-majumdar-03820b288/",
+        linkedinUrl: "https://www.linkedin.com/in/sparsh-majumdar/",
         emailUrl: "mailto:sparshmajumdar04@gmail.com?subject=Collaboration%20Inquiry%20-%20Sparsh%20Majumdar",
       },
     },

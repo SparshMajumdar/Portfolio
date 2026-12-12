@@ -4,8 +4,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { useBook } from "@/context/BookContext";
 
 export default function ResumeBookOverlay() {
-  const { isBookOpen, currentSpread, totalSpreads, closeBook, nextPage, prevPage, goToSpread } =
-    useBook();
+  const {
+    isBookOpen,
+    currentPage,
+    totalPages,
+    currentSpread,
+    totalSpreads,
+    isPortraitMode,
+    isMuted,
+    closeBook,
+    nextPage,
+    prevPage,
+    goToSpread,
+    toggleMute,
+  } = useBook();
   const [showRotateTip, setShowRotateTip] = useState(true);
   const activeTabRef = useRef<HTMLButtonElement>(null);
   const tabsContainerRef = useRef<HTMLDivElement>(null);
@@ -37,9 +49,9 @@ export default function ResumeBookOverlay() {
     { label: "01 Intro", short: "01", index: 2 },
     { label: "02 Education", short: "02", index: 3 },
     { label: "03 Projects", short: "03", index: 4 },
-    { label: "04 Skills", short: "04", index: 5 },
-    { label: "05 Contact", short: "05", index: 6 },
-    { label: "06 Co-Author", short: "06", index: 7 },
+    { label: "04 Skills", short: "04", index: 6 },
+    { label: "05 Contact", short: "05", index: 7 },
+    { label: "06 Co-Author", short: "06", index: 8 },
   ];
 
   const spreadTitles = [
@@ -47,11 +59,17 @@ export default function ResumeBookOverlay() {
     "Table of Contents",
     "Chapter 01: Introduction",
     "Chapter 02: Education",
-    "Chapter 03: Projects",
+    "Chapter 03: Projects (TicketFlow)",
+    "Chapter 03: Projects (PipelinePilot AI & Scanner)",
     "Chapter 04: Skills",
     "Chapter 05: Contact",
     "Chapter 06: Be a Co-Author",
   ];
+
+  const isPrevDisabled = isPortraitMode ? currentPage === 0 : currentSpread === 0;
+  const isNextDisabled = isPortraitMode
+    ? currentPage >= totalPages - 1
+    : currentSpread >= totalSpreads - 1;
 
   return (
     <div className="fixed inset-0 pointer-events-none z-30 flex flex-col justify-between p-2.5 sm:p-4 md:p-6 select-none">
@@ -60,10 +78,11 @@ export default function ResumeBookOverlay() {
         {/* Spread Navigation Tabs */}
         <div
           ref={tabsContainerRef}
-          className="flex items-center gap-1 bg-black/70 backdrop-blur-md p-1 sm:p-1.5 rounded-full border border-white/20 shadow-2xl overflow-x-auto no-scrollbar scroll-smooth touch-pan-x max-w-[calc(100vw-120px)] sm:max-w-md md:max-w-xl"
+          className="flex items-center gap-1 bg-black/70 backdrop-blur-md p-1 sm:p-1.5 rounded-full border border-white/20 shadow-2xl overflow-x-auto no-scrollbar scroll-smooth touch-pan-x max-w-[calc(100vw-165px)] sm:max-w-md md:max-w-xl"
         >
           {spreadTabs.map((tab) => {
-            const isActive = currentSpread === tab.index;
+            const isActive =
+              currentSpread === tab.index || (tab.index === 4 && currentSpread === 5);
             return (
               <button
                 key={tab.index}
@@ -84,6 +103,18 @@ export default function ResumeBookOverlay() {
 
         {/* Right Action Buttons */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Sound Toggle */}
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={isMuted ? "Unmute page flip audio" : "Mute page flip audio"}
+            title={isMuted ? "Sound Off (Click to Unmute)" : "Sound On (Click to Mute)"}
+            className="px-2.5 sm:px-3 py-1.5 rounded-full bg-black/70 hover:bg-black/90 backdrop-blur-md text-white/90 hover:text-white text-xs font-mono border border-white/20 transition-all shadow-xl hover:scale-105 active:scale-95 flex items-center gap-1"
+          >
+            <span>{isMuted ? "🔇" : "🔊"}</span>
+            <span className="hidden md:inline">{isMuted ? "Muted" : "Sound"}</span>
+          </button>
+
           {/* PDF Resume Link */}
           <a
             href="/Sparsh_Resume.pdf"
@@ -125,9 +156,9 @@ export default function ResumeBookOverlay() {
       <div className="w-full max-w-md mx-auto flex items-center justify-between pointer-events-auto bg-black/70 backdrop-blur-md px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border border-white/20 shadow-2xl text-white font-mono text-xs">
         <button
           onClick={prevPage}
-          disabled={currentSpread === 0}
+          disabled={isPrevDisabled}
           className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-all min-h-[32px] ${
-            currentSpread === 0
+            isPrevDisabled
               ? "opacity-25 cursor-not-allowed text-white/30"
               : "hover:bg-white/15 text-white active:scale-95"
           }`}
@@ -137,17 +168,26 @@ export default function ResumeBookOverlay() {
         </button>
 
         <div className="text-center text-[11px] sm:text-xs text-white/80 px-2">
-          <span className="text-amber-400 font-bold">{currentSpread + 1}</span> / {totalSpreads}
-          <span className="hidden sm:inline text-white/60 ml-2">
-            ({spreadTitles[currentSpread]})
-          </span>
+          {isPortraitMode ? (
+            <>
+              <span className="text-amber-400 font-bold">{currentPage + 1}</span> / {totalPages}
+              <span className="text-white/60 ml-2">({spreadTitles[currentSpread]})</span>
+            </>
+          ) : (
+            <>
+              <span className="text-amber-400 font-bold">{currentSpread + 1}</span> / {totalSpreads}
+              <span className="hidden sm:inline text-white/60 ml-2">
+                ({spreadTitles[currentSpread]})
+              </span>
+            </>
+          )}
         </div>
 
         <button
           onClick={nextPage}
-          disabled={currentSpread === totalSpreads - 1}
+          disabled={isNextDisabled}
           className={`flex items-center gap-1 px-3 py-1.5 rounded-full transition-all min-h-[32px] ${
-            currentSpread === totalSpreads - 1
+            isNextDisabled
               ? "opacity-25 cursor-not-allowed text-white/30"
               : "hover:bg-white/15 text-white active:scale-95"
           }`}
@@ -159,4 +199,3 @@ export default function ResumeBookOverlay() {
     </div>
   );
 }
-

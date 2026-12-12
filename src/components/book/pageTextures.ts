@@ -310,11 +310,11 @@ function renderSpread0Right(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#161412";
   ctx.fillText("SPARSH MAJUMDAR", centerX, 610);
 
-  // Subtitle: Interactive Resume & Portfolio
-  ctx.font = "400 40px 'Inter', sans-serif";
-  ctx.letterSpacing = "2px";
+  // Subtitle
+  ctx.font = "400 38px 'Inter', sans-serif";
+  ctx.letterSpacing = "1.5px";
   ctx.fillStyle = "#5E564B";
-  ctx.fillText("Interactive Resume & Portfolio", centerX, 760);
+  ctx.fillText(resumeData.author.tagline, centerX, 760);
 
   // Subtle decorative divider
   ctx.fillStyle = "#C2B7A6";
@@ -528,14 +528,14 @@ function renderSpread2Right(ctx: CanvasRenderingContext2D) {
   curY = wrapText(ctx, data.professionalSummary, padLeft, curY, contentW, 56);
   curY += 32;
 
-  // Section 2: Career Interests
+  // Section 2: Core DevOps & Cloud Focus
   ctx.font = "600 28px 'JetBrains Mono', monospace";
   ctx.letterSpacing = "4px";
   ctx.fillStyle = "#A85324";
-  ctx.fillText("01.2 / CAREER INTERESTS", padLeft, curY);
+  ctx.fillText("01.2 / CORE DEVOPS & CLOUD FOCUS", padLeft, curY);
   curY += 46;
 
-  data.careerInterests.forEach((item) => {
+  data.coreFocus.forEach((item) => {
     ctx.font = "400 32px 'Inter', sans-serif";
     ctx.fillStyle = "#332F2A";
     curY = wrapText(ctx, "— " + item, padLeft + 10, curY, contentW - 20, 44);
@@ -543,29 +543,14 @@ function renderSpread2Right(ctx: CanvasRenderingContext2D) {
   });
   curY += 28;
 
-  // Section 3: Technical Interests
+  // Section 3: Systems & Automation Foundation
   ctx.font = "600 28px 'JetBrains Mono', monospace";
   ctx.letterSpacing = "4px";
   ctx.fillStyle = "#A85324";
-  ctx.fillText("01.3 / TECHNICAL INTERESTS", padLeft, curY);
+  ctx.fillText("01.3 / SYSTEMS & AUTOMATION FOUNDATION", padLeft, curY);
   curY += 46;
 
-  data.technicalInterests.forEach((item) => {
-    ctx.font = "400 32px 'Inter', sans-serif";
-    ctx.fillStyle = "#332F2A";
-    curY = wrapText(ctx, "— " + item, padLeft + 10, curY, contentW - 20, 44);
-    curY += 8;
-  });
-  curY += 28;
-
-  // Section 4: Professional Goals
-  ctx.font = "600 28px 'JetBrains Mono', monospace";
-  ctx.letterSpacing = "4px";
-  ctx.fillStyle = "#A85324";
-  ctx.fillText("01.4 / PROFESSIONAL GOALS", padLeft, curY);
-  curY += 46;
-
-  data.professionalGoals.forEach((item) => {
+  data.engineeringFoundation.forEach((item) => {
     ctx.font = "400 32px 'Inter', sans-serif";
     ctx.fillStyle = "#332F2A";
     curY = wrapText(ctx, "— " + item, padLeft + 10, curY, contentW - 20, 44);
@@ -633,7 +618,7 @@ function renderSpread3Right(ctx: CanvasRenderingContext2D) {
 
   ctx.font = "400 26px 'JetBrains Mono', monospace";
   ctx.fillStyle = "#6E665A";
-  curY = wrapText(ctx, `${data.period}  •  ${data.graduationYear}  •  ${data.location}`, padLeft, curY, contentW, 36);
+  curY = wrapText(ctx, `${data.location}  •  ${data.period}`, padLeft, curY, contentW, 36);
   curY += 48;
 
   // Thin separator
@@ -645,29 +630,29 @@ function renderSpread3Right(ctx: CanvasRenderingContext2D) {
   ctx.stroke();
   curY += 44;
 
-  // Core Academic Focus
+  // Secondary Education
   ctx.font = "600 28px 'JetBrains Mono', monospace";
   ctx.letterSpacing = "4px";
   ctx.fillStyle = "#A85324";
-  ctx.fillText("CORE ACADEMIC FOCUS & COURSEWORK", padLeft, curY);
+  ctx.fillText("SECONDARY EDUCATION", padLeft, curY);
   curY += 46;
 
-  data.focusAreas.forEach((item) => {
+  data.schooling.forEach((s) => {
     ctx.font = "400 32px 'Inter', sans-serif";
     ctx.fillStyle = "#262320";
-    curY = wrapText(ctx, "— " + item, padLeft + 10, curY, contentW - 20, 44);
+    curY = wrapText(ctx, `— ${s.institution} — ${s.credential} (${s.period})`, padLeft + 10, curY, contentW - 20, 44);
     curY += 8;
   });
   curY += 36;
 
-  // Academic Highlights
+  // Certifications
   ctx.font = "600 28px 'JetBrains Mono', monospace";
   ctx.letterSpacing = "4px";
   ctx.fillStyle = "#A85324";
-  ctx.fillText("ACADEMIC HIGHLIGHTS & ACTIVITIES", padLeft, curY);
+  ctx.fillText("CERTIFICATIONS", padLeft, curY);
   curY += 46;
 
-  data.academicHighlights.forEach((item) => {
+  data.certifications.forEach((item) => {
     ctx.font = "400 32px 'Inter', sans-serif";
     ctx.fillStyle = "#262320";
     curY = wrapText(ctx, "— " + item, padLeft + 10, curY, contentW - 20, 44);
@@ -696,7 +681,7 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
   drawPaperBackground(ctx, false);
   const padLeft = 200;
   const contentW = CANVAS_WIDTH - padLeft - 160;
-  const items = resumeData.chapters.projects.right.items;
+  const items = resumeData.chapters.projects.items;
 
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
@@ -730,19 +715,8 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
 
   ctx.font = "400 32px 'Inter', sans-serif";
   ctx.fillStyle = "#2E2A25";
-  curY = wrapText(ctx, projA.overview, padLeft, curY, contentW, 44);
+  curY = wrapText(ctx, projA.stackSummary, padLeft, curY, contentW, 44);
   curY += 16;
-
-  if (projA.problemStatement) {
-    ctx.font = "600 26px 'JetBrains Mono', monospace";
-    ctx.fillStyle = "#6E665A";
-    ctx.fillText("PROBLEM STATEMENT:", padLeft, curY);
-    curY += 34;
-    ctx.font = "400 30px 'Inter', sans-serif";
-    ctx.fillStyle = "#3E3932";
-    curY = wrapText(ctx, projA.problemStatement, padLeft, curY, contentW, 42);
-    curY += 16;
-  }
 
   ctx.font = "600 26px 'JetBrains Mono', monospace";
   ctx.fillStyle = "#6E665A";
@@ -757,7 +731,7 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#6E665A";
   ctx.fillText("KEY IMPLEMENTATION:", padLeft, curY);
   curY += 34;
-  projA.keyFeatures.forEach((feat) => {
+  projA.highlights.slice(0, 3).forEach((feat) => {
     ctx.font = "400 30px 'Inter', sans-serif";
     ctx.fillStyle = "#332F2A";
     curY = wrapText(ctx, "— " + feat, padLeft + 10, curY, contentW - 20, 40);
@@ -781,7 +755,7 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
   ctx.font = "400 22px 'JetBrains Mono', monospace";
   ctx.fillStyle = "#6E665A";
   ctx.textAlign = "left";
-  ctx.fillText(projA.githubUrl.replace("https://", ""), padLeft + btnW + 24, projABtnY + 22);
+  ctx.fillText((projA.githubUrl || "github.com/SparshMajumdar").replace("https://", ""), padLeft + btnW + 24, projABtnY + 22);
 
   curY = projABtnY + btnH + 34;
 
@@ -808,7 +782,7 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
 
   ctx.font = "400 32px 'Inter', sans-serif";
   ctx.fillStyle = "#2E2A25";
-  curY = wrapText(ctx, projB.overview, padLeft, curY, contentW, 44);
+  curY = wrapText(ctx, projB.stackSummary, padLeft, curY, contentW, 44);
   curY += 16;
 
   ctx.font = "600 26px 'JetBrains Mono', monospace";
@@ -824,7 +798,7 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "#6E665A";
   ctx.fillText("KEY FEATURES:", padLeft, curY);
   curY += 34;
-  projB.keyFeatures.forEach((feat) => {
+  projB.highlights.slice(0, 3).forEach((feat) => {
     ctx.font = "400 30px 'Inter', sans-serif";
     ctx.fillStyle = "#332F2A";
     curY = wrapText(ctx, "— " + feat, padLeft + 10, curY, contentW - 20, 40);
@@ -848,7 +822,7 @@ function renderSpread4Right(ctx: CanvasRenderingContext2D) {
   ctx.font = "400 22px 'JetBrains Mono', monospace";
   ctx.fillStyle = "#6E665A";
   ctx.textAlign = "left";
-  ctx.fillText(projB.githubUrl.replace("https://", ""), padLeft + btnBW + 24, projBBtnY + 22);
+  ctx.fillText((projB.githubUrl || "github.com/SparshMajumdar").replace("https://", ""), padLeft + btnBW + 24, projBBtnY + 22);
 
   // Page Number at Bottom
   ctx.font = "600 28px 'Playfair Display', Georgia, serif";

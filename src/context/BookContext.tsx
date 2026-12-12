@@ -1,14 +1,38 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
 import { audioManager } from "@/lib/audioManager";
+
+export interface SpreadBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  isPortrait: boolean;
+}
+
+export interface FlipController {
+  flipNext: () => void;
+  flipPrev: () => void;
+  flipToPage: (pageIndex: number) => void;
+}
 
 interface BookContextType {
   isBookOpen: boolean;
+  isCoverReady: boolean;
   currentPage: number;
   totalPages: number;
   currentSpread: number;
   totalSpreads: number;
+  isPortraitMode: boolean;
+  spreadBounds: SpreadBounds | null;
   isMuted: boolean;
   openBook: () => void;
   closeBook: () => void;
@@ -17,18 +41,36 @@ interface BookContextType {
   prevPage: () => void;
   goToPage: (pageIndex: number) => void;
   goToSpread: (spreadIndex: number) => void;
+  syncCurrentPage: (pageIndex: number) => void;
+  setCoverReady: (ready: boolean) => void;
+  setSpreadBounds: (bounds: SpreadBounds) => void;
+  setIsPortraitMode: (portrait: boolean) => void;
+  registerFlipController: (controller: FlipController | null) => void;
   toggleMute: () => void;
 }
 
-const TOTAL_SPREADS = 8;
-const TOTAL_PAGES = TOTAL_SPREADS * 2; // 16 pages (0 to 15)
+const TOTAL_SPREADS = 9;
+const TOTAL_PAGES = TOTAL_SPREADS * 2; // 18 pages (0 to 17)
 
 const BookContext = createContext<BookContextType | undefined>(undefined);
 
 export function BookProvider({ children }: { children: React.ReactNode }) {
   const [isBookOpen, setIsBookOpen] = useState(false);
+  const [isCoverReady, setIsCoverReady] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
+  const [isPortraitMode, setIsPortraitMode] = useState(false);
+  const [spreadBounds, setSpreadBoundsState] = useState<SpreadBounds | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+
+  const flipControllerRef = useRef<FlipController | null>(null);
+  const isBookOpenRef = useRef(isBookOpen);
+  isBookOpenRef.current = isBookOpen;
+
+  const isCoverReadyRef = useRef(isCoverReady);
+  isCoverReadyRef.current = isCoverReady;
+
+  const isPortraitRef = useRef(isPortraitMode);
+  isPortraitRef.current = isPortraitMode;
 
   const currentSpread = Math.floor(currentPage / 2);
 
@@ -36,70 +78,110 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
     setIsMuted(audioManager.getIsMuted());
   }, []);
 
+  const registerFlipController = useCallback((controller: FlipController | null) => {
+    flipControllerRef.current = controller;
+  }, []);
+
+  const setCoverReady = useCallback((ready: boolean) => {
+    setIsCoverReady(ready);
+  }, []);
+
+  const setSpreadBounds = useCallback((bounds: SpreadBounds) => {
+    setSpreadBoundsState((prev) => {
+      if (
+        prev &&
+        Math.abs(prev.left - bounds.left) < 0.5 &&
+        Math.abs(prev.top - bounds.top) < 0.5 &&
+        Math.abs(prev.width - bounds.width) < 0.5 &&
+        Math.abs(prev.height - bounds.height) < 0.5 &&
+        prev.isPortrait === bounds.isPortrait
+      ) {
+        return prev;
+      }
+      return bounds;
+    });
+  }, []);
+
+  const syncCurrentPage = useCallback((pageIndex: number) => {
+    if (pageIndex >= 0 && pageIndex < TOTAL_PAGES) {
+      setCurrentPage(pageIndex);
+    }
+  }, []);
+
   const openBook = useCallback(() => {
+    if (isBookOpenRef.current) return;
+    setIsCoverReady(false);
     setIsBookOpen(true);
     audioManager.playBookOpen();
   }, []);
 
   const closeBook = useCallback(() => {
+    if (!isBookOpenRef.current) return;
+    setIsCoverReady(false);
     setIsBookOpen(false);
     audioManager.playBookClose();
   }, []);
 
   const toggleOpen = useCallback(() => {
-    if (isBookOpen) {
+    if (isBookOpenRef.current) {
       closeBook();
     } else {
       openBook();
     }
-  }, [isBookOpen, closeBook, openBook]);
+  }, [closeBook, openBook]);
 
   const nextPage = useCallback(() => {
+    if (!isBookOpenRef.current) return;
+    if (flipControllerRef.current && isCoverReadyRef.current) {
+      flipControllerRef.current.flipNext();
+      return;
+    }
     setCurrentPage((prev) => {
-      const nextSpread = Math.floor(prev / 2) + 1;
-      if (nextSpread < TOTAL_SPREADS) {
-        audioManager.playPageFlip();
-        return nextSpread * 2;
+      if (isPortraitRef.current) {
+        return prev < TOTAL_PAGES - 1 ? prev + 1 : prev;
       }
-      return prev;
+      const nextSpread = Math.floor(prev / 2) + 1;
+      return nextSpread < TOTAL_SPREADS ? nextSpread * 2 : prev;
     });
   }, []);
 
   const prevPage = useCallback(() => {
+    if (!isBookOpenRef.current) return;
+    if (flipControllerRef.current && isCoverReadyRef.current) {
+      flipControllerRef.current.flipPrev();
+      return;
+    }
     setCurrentPage((prev) => {
-      const prevSpread = Math.floor(prev / 2) - 1;
-      if (prevSpread >= 0) {
-        audioManager.playPageFlip();
-        return prevSpread * 2;
+      if (isPortraitRef.current) {
+        return prev > 0 ? prev - 1 : prev;
       }
-      return prev;
+      const prevSpread = Math.floor(prev / 2) - 1;
+      return prevSpread >= 0 ? prevSpread * 2 : prev;
     });
+  }, []);
+
+  const goToPage = useCallback((pageIndex: number) => {
+    if (pageIndex < 0 || pageIndex >= TOTAL_PAGES) return;
+    if (!isBookOpenRef.current) {
+      setCurrentPage(pageIndex);
+      setIsCoverReady(false);
+      setIsBookOpen(true);
+      audioManager.playBookOpen();
+      return;
+    }
+    if (flipControllerRef.current && isCoverReadyRef.current) {
+      flipControllerRef.current.flipToPage(pageIndex);
+      return;
+    }
+    setCurrentPage(pageIndex);
   }, []);
 
   const goToSpread = useCallback(
     (spreadIndex: number) => {
-      if (spreadIndex >= 0 && spreadIndex < TOTAL_SPREADS) {
-        const targetPage = spreadIndex * 2;
-        if (targetPage !== currentPage) {
-          audioManager.playPageFlip();
-          setCurrentPage(targetPage);
-        }
-        if (!isBookOpen) {
-          setIsBookOpen(true);
-        }
-      }
+      if (spreadIndex < 0 || spreadIndex >= TOTAL_SPREADS) return;
+      goToPage(spreadIndex * 2);
     },
-    [currentPage, isBookOpen]
-  );
-
-  const goToPage = useCallback(
-    (pageIndex: number) => {
-      if (pageIndex >= 0 && pageIndex < TOTAL_PAGES) {
-        const spreadOfPage = Math.floor(pageIndex / 2);
-        goToSpread(spreadOfPage);
-      }
-    },
-    [goToSpread]
+    [goToPage]
   );
 
   const toggleMute = useCallback(() => {
@@ -110,31 +192,43 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
+      ) {
         return;
       }
 
-      if (e.key === "Escape" && isBookOpen) {
+      if (!isBookOpenRef.current) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
         closeBook();
-      } else if ((e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") && isBookOpen) {
+      } else if (e.key === "ArrowRight" || e.key === "PageDown") {
+        e.preventDefault();
         nextPage();
-      } else if ((e.key === "ArrowLeft" || e.key === "PageUp") && isBookOpen) {
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
         prevPage();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isBookOpen, nextPage, prevPage, closeBook]);
+  }, [nextPage, prevPage, closeBook]);
 
   return (
     <BookContext.Provider
       value={{
         isBookOpen,
+        isCoverReady,
         currentPage,
         totalPages: TOTAL_PAGES,
         currentSpread,
         totalSpreads: TOTAL_SPREADS,
+        isPortraitMode,
+        spreadBounds,
         isMuted,
         openBook,
         closeBook,
@@ -143,6 +237,11 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
         prevPage,
         goToPage,
         goToSpread,
+        syncCurrentPage,
+        setCoverReady,
+        setSpreadBounds,
+        setIsPortraitMode,
+        registerFlipController,
         toggleMute,
       }}
     >

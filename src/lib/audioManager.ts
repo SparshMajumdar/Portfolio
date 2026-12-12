@@ -11,6 +11,8 @@ class AudioManager {
   private audioCtx: AudioContext | null = null;
   private isMuted: boolean = false;
   private volume: number = 0.35;
+  private lastPageFlipAt: number = 0;
+  private activeFlipSource: AudioBufferSourceNode | null = null;
 
   constructor() {
     // Only initialize in browser environment
@@ -63,10 +65,26 @@ class AudioManager {
    */
   public playPageFlip(): void {
     if (this.isMuted) return;
+
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (now - this.lastPageFlipAt < 220) {
+      return;
+    }
+    this.lastPageFlipAt = now;
+
     const ctx = this.initContext();
     if (!ctx) return;
 
     try {
+      if (this.activeFlipSource) {
+        try {
+          this.activeFlipSource.stop();
+        } catch {
+          // Source already stopped
+        }
+        this.activeFlipSource = null;
+      }
+
       const bufferSize = ctx.sampleRate * 0.22; // 220ms
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -101,6 +119,12 @@ class AudioManager {
       filter.connect(gain);
       gain.connect(ctx.destination);
 
+      this.activeFlipSource = noise;
+      noise.onended = () => {
+        if (this.activeFlipSource === noise) {
+          this.activeFlipSource = null;
+        }
+      };
       noise.start();
     } catch {
       // Audio autoplay policy fallback

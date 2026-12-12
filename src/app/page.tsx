@@ -18,14 +18,22 @@ const BookScene = dynamic(() => import("@/components/book/BookScene"), {
   ),
 });
 
+// Dynamically load client-only HTML page-flipping interior system
+const InteriorFlipBook = dynamic(() => import("@/components/book/InteriorFlipBook"), {
+  ssr: false,
+});
+
 export default function HomePage() {
   return (
     <BookProvider>
       <main className="relative w-full h-screen overflow-hidden bg-[#111112] select-none">
-        {/* 3D Canvas Scene: Checkerboard Studio Backdrop & Floating Burnt Orange Book */}
+        {/* 3D Canvas Scene: Checkerboard Studio Backdrop & Outer Burnt Orange Hardcover */}
         <BookScene />
 
-        {/* Interactive Open Book Reader Modal / Spreads */}
+        {/* Interior HTML Two-Page Spread & Physical Page-Turning Engine */}
+        <InteriorFlipBook />
+
+        {/* Interactive Navigation HUD Controls */}
         <ResumeBookOverlay />
       </main>
     </BookProvider>
