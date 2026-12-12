@@ -15,7 +15,13 @@ interface PageFlipInstance {
   getPageCount: () => number;
   getCurrentPageIndex: () => number;
   getOrientation: () => "portrait" | "landscape";
-  getSettings: () => { usePortrait: boolean; minWidth: number };
+  getState: () => string;
+  getSettings: () => {
+    usePortrait: boolean;
+    minWidth: number;
+    maxWidth: number;
+  };
+  getRender: () => { finishAnimation: () => void };
   flipNext: (corner?: "top" | "bottom") => void;
   flipPrev: (corner?: "top" | "bottom") => void;
   flip: (page: number, corner?: "top" | "bottom") => void;
@@ -46,6 +52,25 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
   const flipLockTimerRef = useRef<number | null>(null);
   const wasUserFoldRef = useRef<boolean>(false);
   const playedSoundForTurnRef = useRef<boolean>(false);
+  const lastSizeRef = useRef<{ width: number; height: number; isPortrait: boolean }>({
+    width: Math.round(spreadBounds.width),
+    height: Math.round(spreadBounds.height),
+    isPortrait: spreadBounds.isPortrait,
+  });
+  const touchGestureRef = useRef<{
+    x: number;
+    y: number;
+    time: number;
+    ignored: boolean;
+  } | null>(null);
+
+  const portraitMinWidth = useMemo(
+    () =>
+      spreadBounds.isPortrait
+        ? Math.max(120, Math.floor(spreadBounds.width * 0.6))
+        : 120,
+    [spreadBounds.isPortrait, spreadBounds.width]
+  );
 
   const [visible, setVisible] = useState(false);
   const [pageScale, setPageScale] = useState<number>(() => {
@@ -152,28 +177,54 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
       return;
     }
 
+    const nextW = Math.round(spreadBounds.width);
+    const nextH = Math.round(spreadBounds.height);
+    const prev = lastSizeRef.current;
+    const changed =
+      Math.abs(prev.width - nextW) > 2 ||
+      Math.abs(prev.height - nextH) > 2 ||
+      prev.isPortrait !== spreadBounds.isPortrait;
+
+    if (!changed) return;
+    lastSizeRef.current = { width: nextW, height: nextH, isPortrait: spreadBounds.isPortrait };
+
     try {
       const settings = flip.getSettings();
       settings.usePortrait = spreadBounds.isPortrait;
-      settings.minWidth = spreadBounds.isPortrait ? 2000 : 120;
-      flip.update();
+      settings.minWidth = portraitMinWidth;
+      settings.maxWidth = Math.max(1000, portraitMinWidth);
+      if (flip.getState() === "read") {
+        flip.update();
+      }
       setIsPortraitMode(flip.getOrientation() === "portrait");
       syncScaleFromFlipBook();
     } catch {
       // Ignore if flip instance is mid-teardown
     }
-  }, [spreadBounds, setIsPortraitMode, syncScaleFromFlipBook]);
+  }, [spreadBounds, portraitMinWidth, setIsPortraitMode, syncScaleFromFlipBook]);
 
-  // Observe container resizes
+  // Observe container resizes (only update when size actually changed and book is idle)
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
 
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const w = Math.round(entry.contentRect.width);
+      const h = Math.round(entry.contentRect.height);
+      const prev = lastSizeRef.current;
+      if (Math.abs(prev.width - w) <= 2 && Math.abs(prev.height - h) <= 2) {
+        return;
+      }
+      lastSizeRef.current = { ...prev, width: w, height: h };
+
       const flip = flipBookRef.current?.pageFlip?.();
       if (!flip) return;
       try {
-        flip.update();
+        if (flip.getState() === "read") {
+          flip.update();
+        }
         syncScaleFromFlipBook();
       } catch {
         // Ignore
@@ -218,6 +269,76 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
       }
       acquireFlipLock();
       flip.flip(targetPage, "top");
+    },
+    [acquireFlipLock]
+  );
+
+  // Mobile medium-speed swipe support (complements PageFlip's 250ms fast-swipe detector and tap)
+  const handleTouchStartCapture = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.changedTouches.length === 0) return;
+    const target = e.target as HTMLElement | null;
+    const ignored = Boolean(target?.closest("a, button"));
+    const t = e.changedTouches[0];
+    touchGestureRef.current = {
+      x: t.clientX,
+      y: t.clientY,
+      time: Date.now(),
+      ignored,
+    };
+  }, []);
+
+  const handleTouchEndCapture = useCallback(
+    (e: React.TouchEvent<HTMLDivElement>) => {
+      const start = touchGestureRef.current;
+      touchGestureRef.current = null;
+      if (!start || start.ignored || e.changedTouches.length === 0) return;
+
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      const elapsed = Date.now() - start.time;
+
+      // PageFlip already handles fast swipes (< 250ms). Handle deliberate swipes >= 240ms here.
+      if (
+        elapsed >= 240 &&
+        elapsed < 750 &&
+        Math.abs(dx) > 42 &&
+        Math.abs(dx) > Math.abs(dy) * 1.35
+      ) {
+        const flip = flipBookRef.current?.pageFlip?.();
+        if (!flip || isFlippingRef.current) return;
+
+        const cur = flip.getCurrentPageIndex();
+        const total = flip.getPageCount();
+        const isLandscape = flip.getOrientation() === "landscape";
+
+        if (dx < 0) {
+          const canGoNext = isLandscape ? cur < total - 2 : cur < total - 1;
+          if (!canGoNext) return;
+          requestAnimationFrame(() => {
+            if (isFlippingRef.current) return;
+            try {
+              flip.getRender()?.finishAnimation();
+            } catch {
+              // Ignore
+            }
+            acquireFlipLock();
+            flip.flipNext("top");
+          });
+        } else {
+          if (cur <= 0) return;
+          requestAnimationFrame(() => {
+            if (isFlippingRef.current) return;
+            try {
+              flip.getRender()?.finishAnimation();
+            } catch {
+              // Ignore
+            }
+            acquireFlipLock();
+            flip.flipPrev("top");
+          });
+        }
+      }
     },
     [acquireFlipLock]
   );
@@ -291,13 +412,15 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
   return (
     <div
       ref={containerRef}
+      onTouchStartCapture={handleTouchStartCapture}
+      onTouchEndCapture={handleTouchEndCapture}
       style={{
         left: `${spreadBounds.left}px`,
         top: `${spreadBounds.top}px`,
         width: `${spreadBounds.width}px`,
         height: `${spreadBounds.height}px`,
       }}
-      className={`fixed z-20 transition-opacity duration-200 ${
+      className={`fixed z-20 touch-none transition-opacity duration-200 ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
@@ -309,9 +432,9 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
         size="stretch"
         width={LOGICAL_PAGE_WIDTH}
         height={LOGICAL_PAGE_HEIGHT}
-        minWidth={spreadBounds.isPortrait ? 2000 : 120}
-        maxWidth={1000}
-        minHeight={300}
+        minWidth={portraitMinWidth}
+        maxWidth={Math.max(1000, portraitMinWidth)}
+        minHeight={280}
         maxHeight={1460}
         drawShadow={true}
         flippingTime={FLIP_DURATION_MS}
@@ -320,10 +443,10 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
         autoSize={false}
         maxShadowOpacity={0.45}
         showCover={false}
-        mobileScrollSupport={false}
+        mobileScrollSupport={true}
         clickEventForward={true}
         useMouseEvents={true}
-        swipeDistance={30}
+        swipeDistance={25}
         showPageCorners={true}
         disableFlipByClick={false}
         onInit={handleInit}
