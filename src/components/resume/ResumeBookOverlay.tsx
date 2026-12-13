@@ -58,7 +58,7 @@ export default function ResumeBookOverlay() {
     "Author Page",
     "Table of Contents",
     "Chapter 01: Introduction",
-    "Chapter 02: Education",
+    "Chapter 02: Education & Achievements",
     "Chapter 03: Projects (TicketFlow)",
     "Chapter 03: Projects (PipelinePilot AI & Scanner)",
     "Chapter 04: Skills",

@@ -341,26 +341,31 @@ export function buildResumePageElements({ scale, onSelectSpread }: ResumePagesPr
       />
     </PageShell>,
 
-    // Page 7 (Spread 3 Right): Chapter 02 Education & Certifications Content
+    // Page 7 (Spread 3 Right): Chapter 02 Education, Achievements & Certifications
     <PageShell
       key="page-7"
       side="right"
       scale={scale}
       pageNumber={chapters.education.right.pageNumber}
-      runningHeader="ACADEMIC TIMELINE & CERTIFICATIONS"
+      runningHeader="ACADEMICS, BADMINTON & CERTIFICATIONS"
     >
-      <div className="flex-1 flex flex-col justify-start pt-1 space-y-5">
+      <div className="flex-1 flex flex-col justify-start pt-0.5 space-y-3.5">
         <section>
-          <h3 className="font-mono text-[11.5px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-2">
+          <h3 className="font-mono text-[10.8px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-1.5">
             UNDERGRADUATE DEGREE
           </h3>
-          <div className="font-serif text-[21px] font-bold leading-[1.24] text-[#181614]">
+          <div className="font-serif text-[18.5px] font-bold leading-[1.22] text-[#181614]">
             {chapters.education.right.degree}
           </div>
-          <div className="mt-2 font-sans text-[15.5px] font-semibold text-[#3E3831]">
-            {chapters.education.right.institution}
+          <div className="mt-1 flex items-baseline justify-between gap-2">
+            <span className="font-sans text-[14px] font-semibold text-[#3E3831]">
+              {chapters.education.right.institution}
+            </span>
+            <span className="font-mono text-[11px] font-semibold text-[#A85324] shrink-0">
+              {chapters.education.right.cgpa}
+            </span>
           </div>
-          <div className="mt-1 font-mono text-[11.5px] text-[#6E665A]">
+          <div className="mt-0.5 font-mono text-[10.8px] text-[#6E665A]">
             {chapters.education.right.location} &nbsp;•&nbsp; {chapters.education.right.period}
           </div>
         </section>
@@ -368,19 +373,22 @@ export function buildResumePageElements({ scale, onSelectSpread }: ResumePagesPr
         <div className="h-[1px] w-full bg-[#E4DCD0]" />
 
         <section>
-          <h3 className="font-mono text-[11.5px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-2.5">
+          <h3 className="font-mono text-[10.8px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-1.5">
             SECONDARY EDUCATION
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-1.5">
             {chapters.education.right.schooling.map((school) => (
               <div key={school.credential} className="flex items-baseline justify-between gap-2">
                 <div>
-                  <div className="font-sans text-[13.8px] font-semibold text-[#221F1C]">
+                  <span className="font-sans text-[12.5px] font-semibold text-[#221F1C]">
                     {school.institution}
-                  </div>
-                  <div className="font-sans text-[13px] text-[#4A453E]">{school.credential}</div>
+                  </span>
+                  <span className="font-sans text-[12px] text-[#4A453E]">
+                    {" "}
+                    — {school.credential}
+                  </span>
                 </div>
-                <span className="font-mono text-[11.5px] text-[#6E665A] shrink-0">
+                <span className="font-mono text-[10.8px] text-[#6E665A] shrink-0">
                   {school.period}
                 </span>
               </div>
@@ -391,16 +399,33 @@ export function buildResumePageElements({ scale, onSelectSpread }: ResumePagesPr
         <div className="h-[1px] w-full bg-[#E4DCD0]" />
 
         <section>
-          <h3 className="font-mono text-[11.5px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-2.5">
-            CERTIFICATIONS
+          <h3 className="font-mono text-[10.8px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-1.5">
+            BADMINTON ACHIEVEMENTS
           </h3>
-          <ul className="space-y-2">
-            {chapters.education.right.certifications.map((cert) => (
-              <li key={cert} className="font-sans text-[14px] font-medium text-[#262320] pl-1">
-                ✦ &nbsp;{cert}
+          <ul className="space-y-1.5">
+            {chapters.education.right.badmintonAchievements.map((ach) => (
+              <li key={ach.title} className="flex items-baseline justify-between gap-2">
+                <div className="font-sans text-[12.2px] leading-[1.36] text-[#262320]">
+                  <span className="font-semibold text-[#181614]">• {ach.title}:</span>{" "}
+                  {ach.description}
+                </div>
+                <span className="font-mono text-[10.5px] text-[#6E665A] shrink-0">
+                  {ach.year}
+                </span>
               </li>
             ))}
           </ul>
+        </section>
+
+        <div className="h-[1px] w-full bg-[#E4DCD0]" />
+
+        <section>
+          <h3 className="font-mono text-[10.8px] font-semibold tracking-[0.16em] text-[#A85324] uppercase mb-1.5">
+            CERTIFICATIONS
+          </h3>
+          <div className="font-sans text-[13px] font-medium text-[#262320]">
+            {chapters.education.right.certifications.join("   ✦   ")}
+          </div>
         </section>
       </div>
     </PageShell>,
@@ -426,7 +451,7 @@ export function buildResumePageElements({ scale, onSelectSpread }: ResumePagesPr
       side="right"
       scale={scale}
       pageNumber={chapters.projects.pageNumbers.first}
-      runningHeader="PROJECT 01 / END-TO-END DEVOPS"
+      runningHeader="PROJECT 01 / DEVOPS IMPLEMENTATION"
     >
       <div className="flex-1 flex flex-col justify-between py-0.5">
         <div className="space-y-3">
@@ -627,7 +652,7 @@ export function buildResumePageElements({ scale, onSelectSpread }: ResumePagesPr
       />
     </PageShell>,
 
-    // Page 13 (Spread 6 Right): Chapter 04 Technical Skills (8 groups)
+    // Page 13 (Spread 6 Right): Chapter 04 Technical Skills (9 groups)
     <PageShell
       key="page-13"
       side="right"
@@ -635,13 +660,13 @@ export function buildResumePageElements({ scale, onSelectSpread }: ResumePagesPr
       pageNumber={chapters.skills.right.pageNumber}
       runningHeader="TECHNICAL SKILLS"
     >
-      <div className="flex-1 flex flex-col justify-start pt-0.5 space-y-2.5">
+      <div className="flex-1 flex flex-col justify-start pt-0.5 space-y-1.5">
         {chapters.skills.right.groups.map((group) => (
-          <section key={group.groupName} className="pb-2 border-b border-[#E8E1D4]">
-            <h3 className="font-mono text-[10.8px] font-semibold tracking-[0.14em] text-[#A85324] uppercase mb-0.5">
+          <section key={group.groupName} className="pb-1.5 border-b border-[#E8E1D4]">
+            <h3 className="font-mono text-[10.2px] font-semibold tracking-[0.14em] text-[#A85324] uppercase mb-0.5">
               {group.groupName}
             </h3>
-            <p className="font-sans text-[12.6px] leading-[1.38] text-[#221F1C]">
+            <p className="font-sans text-[11.8px] leading-[1.34] text-[#221F1C]">
               {group.skills.join("  •  ")}
             </p>
           </section>

@@ -618,7 +618,7 @@ function renderSpread3Right(ctx: CanvasRenderingContext2D) {
 
   ctx.font = "400 26px 'JetBrains Mono', monospace";
   ctx.fillStyle = "#6E665A";
-  curY = wrapText(ctx, `${data.location}  •  ${data.period}`, padLeft, curY, contentW, 36);
+  curY = wrapText(ctx, `${data.location}  •  ${data.period}  •  ${data.cgpa}`, padLeft, curY, contentW, 36);
   curY += 48;
 
   // Thin separator
