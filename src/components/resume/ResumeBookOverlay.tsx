@@ -6,6 +6,7 @@ import { useBook } from "@/context/BookContext";
 export default function ResumeBookOverlay() {
   const {
     isBookOpen,
+    isCoverReady,
     currentPage,
     totalPages,
     currentSpread,
@@ -72,10 +73,18 @@ export default function ResumeBookOverlay() {
     : currentSpread >= totalSpreads - 1;
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-30 flex flex-col justify-between p-2.5 sm:p-4 md:p-6 select-none">
+    <div
+      className={`fixed inset-0 pointer-events-none z-30 flex flex-col justify-between p-2.5 sm:p-4 md:p-6 select-none transition-opacity duration-300 ease-out ${
+        isCoverReady ? "opacity-100" : "opacity-0"
+      }`}
+    >
       {/* Top Floating Controls Bar + Mobile Orientation Hint */}
       <div className="w-full max-w-5xl mx-auto flex flex-col items-center gap-2">
-        <div className="w-full flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-auto">
+        <div
+          className={`w-full flex items-center justify-between gap-1.5 sm:gap-2 ${
+            isCoverReady ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
           {/* Spread Navigation Tabs */}
           <div
             ref={tabsContainerRef}
@@ -155,7 +164,11 @@ export default function ResumeBookOverlay() {
       </div>
 
       {/* Bottom Floating Navigation HUD */}
-      <div className="w-full max-w-md mx-auto flex items-center justify-between pointer-events-auto bg-black/70 backdrop-blur-md px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border border-white/20 shadow-2xl text-white font-mono text-xs">
+      <div
+        className={`w-full max-w-md mx-auto flex items-center justify-between bg-black/70 backdrop-blur-md px-3 sm:px-4 py-2 sm:py-2.5 rounded-full border border-white/20 shadow-2xl text-white font-mono text-xs ${
+          isCoverReady ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
         <button
           onClick={prevPage}
           disabled={isPrevDisabled}

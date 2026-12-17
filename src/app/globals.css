@@ -41,11 +41,6 @@ html, body {
   background: #B8B0A0;
 }
 
-/* Serif font utility */
-.font-serif-display {
-  font-family: 'Playfair Display', Georgia, serif;
-}
-
 /* Hide scrollbar for clean touch carousels/navigation */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -86,5 +81,9 @@ html, body {
 .stf__block {
   top: 0;
   left: 0;
+}
+
+.stf__item {
+  background-color: #EDE5D5;
 }
 

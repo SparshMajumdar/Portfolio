@@ -39,9 +39,10 @@ const FLIP_DURATION_MS = 620;
 interface FlipBookCanvasProps {
   spreadBounds: SpreadBounds;
   initialPage: number;
+  isReady: boolean;
 }
 
-function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
+function FlipBookCanvas({ spreadBounds, initialPage, isReady }: FlipBookCanvasProps) {
   const { syncCurrentPage, setIsPortraitMode, registerFlipController } = useBook();
 
   const flipBookRef = useRef<FlipBookHandle | null>(null);
@@ -72,7 +73,6 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
     [spreadBounds.isPortrait, spreadBounds.width]
   );
 
-  const [visible, setVisible] = useState(false);
   const [pageScale, setPageScale] = useState<number>(() => {
     const targetPageW = spreadBounds.isPortrait ? spreadBounds.width : spreadBounds.width / 2;
     return targetPageW > 0 ? targetPageW / LOGICAL_PAGE_WIDTH : 0.8;
@@ -113,12 +113,6 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
       setPageScale(targetPageW / LOGICAL_PAGE_WIDTH);
     }
   }, [spreadBounds]);
-
-  // Smooth fade-in once mounted after cover opens
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setVisible(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
 
   // Register navigation controller with BookContext
   useEffect(() => {
@@ -420,8 +414,8 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
         width: `${spreadBounds.width}px`,
         height: `${spreadBounds.height}px`,
       }}
-      className={`fixed z-20 touch-none transition-opacity duration-200 ${
-        visible ? "opacity-100" : "opacity-0"
+      className={`fixed z-20 touch-none transition-opacity duration-300 ease-out ${
+        isReady ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
     >
       <HTMLFlipBook
@@ -475,9 +469,15 @@ function FlipBookCanvas({ spreadBounds, initialPage }: FlipBookCanvasProps) {
 export default function InteriorFlipBook() {
   const { isBookOpen, isCoverReady, currentPage, spreadBounds } = useBook();
 
-  if (!isBookOpen || !isCoverReady || !spreadBounds) {
+  if (!isBookOpen || !spreadBounds) {
     return null;
   }
 
-  return <FlipBookCanvas spreadBounds={spreadBounds} initialPage={currentPage} />;
+  return (
+    <FlipBookCanvas
+      spreadBounds={spreadBounds}
+      initialPage={currentPage}
+      isReady={isCoverReady}
+    />
+  );
 }

@@ -36,7 +36,6 @@ interface BookContextType {
   isMuted: boolean;
   openBook: () => void;
   closeBook: () => void;
-  toggleOpen: () => void;
   nextPage: () => void;
   prevPage: () => void;
   goToPage: (pageIndex: number) => void;
@@ -121,14 +120,6 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
     setIsBookOpen(false);
     audioManager.playBookClose();
   }, []);
-
-  const toggleOpen = useCallback(() => {
-    if (isBookOpenRef.current) {
-      closeBook();
-    } else {
-      openBook();
-    }
-  }, [closeBook, openBook]);
 
   const nextPage = useCallback(() => {
     if (!isBookOpenRef.current) return;
@@ -232,7 +223,6 @@ export function BookProvider({ children }: { children: React.ReactNode }) {
         isMuted,
         openBook,
         closeBook,
-        toggleOpen,
         nextPage,
         prevPage,
         goToPage,

@@ -21,7 +21,7 @@ const PageShell = React.forwardRef<HTMLDivElement, PageWrapperProps>(
     return (
       <div
         ref={ref}
-        className="relative w-full h-full overflow-hidden select-none bg-[#EFE9DE]"
+        className="relative w-full h-full overflow-hidden select-none bg-[#EDE5D5]"
         data-density="soft"
       >
         {/* Scaled canonical editorial page canvas (560x818) */}
@@ -32,8 +32,8 @@ const PageShell = React.forwardRef<HTMLDivElement, PageWrapperProps>(
             transform: `scale(${scale})`,
             transformOrigin: "top left",
             background: isLeft
-              ? "linear-gradient(135deg, #F5F1E8 0%, #EFE9DE 70%, #E5DDD0 100%)"
-              : "linear-gradient(135deg, #E5DDD0 0%, #EFE9DE 30%, #F5F1E8 100%)",
+              ? "linear-gradient(135deg, #F3EDE0 0%, #EDE5D5 70%, #E2D7C3 100%)"
+              : "linear-gradient(135deg, #E2D7C3 0%, #EDE5D5 30%, #F3EDE0 100%)",
           }}
           className="relative flex flex-col justify-between text-[#181614]"
         >

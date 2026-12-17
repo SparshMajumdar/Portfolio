@@ -246,7 +246,7 @@ export default function BookScene() {
     const pagesTex = createPageEdgesTexture();
 
     const neutralWhite = new THREE.Color("#FFFFFF");
-    const paperWarm = new THREE.Color("#FAF6ED");
+    const paperWarm = new THREE.Color("#E5DDD0");
     const rimLeatherColor = new THREE.Color("#D64F14");
 
     const frontCoverMat = new THREE.MeshStandardMaterial({
@@ -370,18 +370,16 @@ export default function BookScene() {
     let initialLeftTex = createLeftPageTexture(currentSpreadRef.current);
     let initialRightTex = createRightPageTexture(currentSpreadRef.current);
 
-    const leftPageMat = new THREE.MeshStandardMaterial({
+    const leftPageMat = new THREE.MeshBasicMaterial({
       map: initialLeftTex,
-      roughness: 0.92,
-      metalness: 0.01,
       side: THREE.DoubleSide,
+      toneMapped: false,
     });
 
-    const rightPageMat = new THREE.MeshStandardMaterial({
+    const rightPageMat = new THREE.MeshBasicMaterial({
       map: initialRightTex,
-      roughness: 0.92,
-      metalness: 0.01,
       side: THREE.DoubleSide,
+      toneMapped: false,
     });
 
     const rightPageMesh = new THREE.Mesh(rightPageGeom, rightPageMat);
@@ -516,7 +514,7 @@ export default function BookScene() {
             coverReadyEmitted = true;
             setCoverReadyRef.current(true);
           }
-        }, 700);
+        }, 520);
       } else {
         coverReadyEmitted = false;
         dragRotY = -0.15;
@@ -650,10 +648,14 @@ export default function BookScene() {
 
     // 7. Animation Loop (Mounts once; outer hardcover stays open during interior page flips)
     let animationFrameId: number;
+    let prevElapsed = 0;
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
+      const delta = Math.min(0.05, Math.max(0.001, elapsed - prevElapsed));
+      prevElapsed = elapsed;
+      const damp = (speed: number) => 1 - Math.exp(-speed * delta);
       const open = isBookOpenRef.current;
 
       if (!open) {
@@ -664,36 +666,36 @@ export default function BookScene() {
           rotVelocityX *= 0.92;
         }
 
-        mouseParallax.x = THREE.MathUtils.lerp(mouseParallax.x, mouseParallax.targetX, 0.06);
-        mouseParallax.y = THREE.MathUtils.lerp(mouseParallax.y, mouseParallax.targetY, 0.06);
+        mouseParallax.x = THREE.MathUtils.lerp(mouseParallax.x, mouseParallax.targetX, damp(4.0));
+        mouseParallax.y = THREE.MathUtils.lerp(mouseParallax.y, mouseParallax.targetY, damp(4.0));
 
         const floatY = 0.38 + Math.sin(elapsed * 1.5) * 0.07;
-        bookGroup.position.y = THREE.MathUtils.lerp(bookGroup.position.y, floatY, 0.08);
-        bookGroup.position.x = THREE.MathUtils.lerp(bookGroup.position.x, 0, 0.08);
-        bookGroup.position.z = THREE.MathUtils.lerp(bookGroup.position.z, 0, 0.08);
+        bookGroup.position.y = THREE.MathUtils.lerp(bookGroup.position.y, floatY, damp(5.2));
+        bookGroup.position.x = THREE.MathUtils.lerp(bookGroup.position.x, 0, damp(5.2));
+        bookGroup.position.z = THREE.MathUtils.lerp(bookGroup.position.z, 0, damp(5.2));
 
         const closedDist = camera.aspect < 1.0 ? Math.max(8.6, 4.3 / camera.aspect) : 7.8;
-        camera.position.z = THREE.MathUtils.lerp(camera.position.z, closedDist, 0.08);
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, closedDist, damp(5.2));
         camera.position.y = THREE.MathUtils.lerp(
           camera.position.y,
           0.35 + (isDragging ? 0 : mouseParallax.y * 0.14),
-          0.08
+          damp(5.2)
         );
         camera.position.x = THREE.MathUtils.lerp(
           camera.position.x,
           isDragging ? 0 : mouseParallax.x * 0.24,
-          0.08
+          damp(5.2)
         );
 
         const finalRotY = dragRotY + (isDragging ? 0 : mouseParallax.x * 0.15);
         const finalRotX = dragRotX - (isDragging ? 0 : mouseParallax.y * 0.1);
         const finalRotZ = isDragging ? 0 : -mouseParallax.x * 0.04;
 
-        bookGroup.rotation.y = THREE.MathUtils.lerp(bookGroup.rotation.y, finalRotY, 0.12);
-        bookGroup.rotation.x = THREE.MathUtils.lerp(bookGroup.rotation.x, finalRotX, 0.12);
-        bookGroup.rotation.z = THREE.MathUtils.lerp(bookGroup.rotation.z, finalRotZ, 0.12);
+        bookGroup.rotation.y = THREE.MathUtils.lerp(bookGroup.rotation.y, finalRotY, damp(7.5));
+        bookGroup.rotation.x = THREE.MathUtils.lerp(bookGroup.rotation.x, finalRotX, damp(7.5));
+        bookGroup.rotation.z = THREE.MathUtils.lerp(bookGroup.rotation.z, finalRotZ, damp(7.5));
 
-        frontCoverPivot.rotation.y = THREE.MathUtils.lerp(frontCoverPivot.rotation.y, 0, 0.1);
+        frontCoverPivot.rotation.y = THREE.MathUtils.lerp(frontCoverPivot.rotation.y, 0, damp(6.8));
 
         floorShadow.position.x = bookGroup.position.x * 0.5;
         floorShadow.rotation.z = bookGroup.rotation.y * 0.2;
@@ -702,35 +704,35 @@ export default function BookScene() {
         const targetBookX = isPortraitLayout ? pageOverhang / 2 : coverWidth / 2;
         const idealDist = getOpenCameraDist(camera.aspect);
 
-        bookGroup.position.y = THREE.MathUtils.lerp(bookGroup.position.y, openBookTargetY, 0.12);
-        bookGroup.position.x = THREE.MathUtils.lerp(bookGroup.position.x, targetBookX, 0.12);
-        bookGroup.position.z = THREE.MathUtils.lerp(bookGroup.position.z, openBookTargetZ, 0.12);
+        bookGroup.position.y = THREE.MathUtils.lerp(bookGroup.position.y, openBookTargetY, damp(8.2));
+        bookGroup.position.x = THREE.MathUtils.lerp(bookGroup.position.x, targetBookX, damp(8.2));
+        bookGroup.position.z = THREE.MathUtils.lerp(bookGroup.position.z, openBookTargetZ, damp(8.2));
 
-        camera.position.z = THREE.MathUtils.lerp(camera.position.z, idealDist, 0.12);
-        camera.position.y = THREE.MathUtils.lerp(camera.position.y, openBookTargetY, 0.12);
-        camera.position.x = THREE.MathUtils.lerp(camera.position.x, 0, 0.14);
+        camera.position.z = THREE.MathUtils.lerp(camera.position.z, idealDist, damp(8.2));
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, openBookTargetY, damp(8.2));
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, 0, damp(9.5));
 
         // Keep open hardcover straight-on to frame the interactive HTML pages cleanly
-        bookGroup.rotation.y = THREE.MathUtils.lerp(bookGroup.rotation.y, 0, 0.14);
-        bookGroup.rotation.x = THREE.MathUtils.lerp(bookGroup.rotation.x, 0, 0.14);
-        bookGroup.rotation.z = THREE.MathUtils.lerp(bookGroup.rotation.z, 0, 0.14);
+        bookGroup.rotation.y = THREE.MathUtils.lerp(bookGroup.rotation.y, 0, damp(9.5));
+        bookGroup.rotation.x = THREE.MathUtils.lerp(bookGroup.rotation.x, 0, damp(9.5));
+        bookGroup.rotation.z = THREE.MathUtils.lerp(bookGroup.rotation.z, 0, damp(9.5));
 
         // Swing front cover open once and remain open
         frontCoverPivot.rotation.y = THREE.MathUtils.lerp(
           frontCoverPivot.rotation.y,
           -Math.PI,
-          0.11
+          damp(8.0)
         );
 
-        floorShadow.position.x = THREE.MathUtils.lerp(floorShadow.position.x, 0, 0.1);
-        floorShadow.rotation.z = THREE.MathUtils.lerp(floorShadow.rotation.z, 0, 0.1);
+        floorShadow.position.x = THREE.MathUtils.lerp(floorShadow.position.x, 0, damp(6.5));
+        floorShadow.rotation.z = THREE.MathUtils.lerp(floorShadow.rotation.z, 0, damp(6.5));
 
         if (
           !coverReadyEmitted &&
-          frontCoverPivot.rotation.y <= -Math.PI * 0.95 &&
-          Math.abs(camera.position.z - idealDist) < 0.18 &&
-          Math.abs(camera.position.x) < 0.04 &&
-          Math.abs(bookGroup.rotation.y) < 0.03
+          frontCoverPivot.rotation.y <= -Math.PI * 0.90 &&
+          Math.abs(camera.position.z - idealDist) < 0.28 &&
+          Math.abs(camera.position.x) < 0.06 &&
+          Math.abs(bookGroup.rotation.y) < 0.05
         ) {
           coverReadyEmitted = true;
           if (coverReadyFallbackTimer !== null) {

@@ -53,13 +53,6 @@ class AudioManager {
     return this.isMuted;
   }
 
-  public setMute(muted: boolean): void {
-    this.isMuted = muted;
-    if (typeof window !== "undefined") {
-      localStorage.setItem("resume_audio_muted", String(this.isMuted));
-    }
-  }
-
   /**
    * Generates a crisp paper page-turn sound using filtered noise envelope
    */

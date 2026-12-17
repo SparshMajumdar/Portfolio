@@ -1,13 +1,3 @@
-export interface ChapterConfig {
-  id: string;
-  chapterNumber: string;
-  title: string;
-  subtitle: string;
-  spreadIndex: number;
-  pageNumberLeft: number;
-  pageNumberRight: number;
-}
-
 export interface ProjectEntry {
   title: string;
   subtitle: string;
